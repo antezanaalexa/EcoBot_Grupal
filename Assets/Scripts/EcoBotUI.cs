@@ -6,20 +6,20 @@ using UnityEngine.EventSystems;
 
 public class EcoBotUI : MonoBehaviour
 {
-    // ---------- Paleta (Marrón oscuro, bordes amarillos, texto blanco/negro) ----------
-    static readonly Color cPanel = new Color(0.16f, 0.11f, 0.08f, 0.94f); // Marrón oscuro principal
-    static readonly Color cPanel2 = new Color(0.24f, 0.17f, 0.12f, 1f);    // Marrón medio (slots)
+    // ---------- Paleta (Marrón oscuro translúcido, bordes amarillos finos, texto blanco/negro) ----------
+    static readonly Color cPanel = new Color(0.15f, 0.10f, 0.07f, 0.86f); // Marrón oscuro sutil
+    static readonly Color cPanel2 = new Color(0.24f, 0.17f, 0.12f, 0.95f); // Marrón medio (slots)
     static readonly Color cBorde = new Color(0.96f, 0.78f, 0.22f, 1f);    // Amarillo cálido para trazos
-    static readonly Color cAcento = new Color(0.95f, 0.74f, 0.18f, 1f);    // Amarillo dorado (fondo claro -> texto negro)
-    static readonly Color cTexto = new Color(0.98f, 0.96f, 0.92f, 1f);    // Blanco cálido (para fondos oscuros)
-    static readonly Color cTextoOscuro = new Color(0.10f, 0.07f, 0.05f, 1f);    // Negro/marrón profundo (para fondos claros)
+    static readonly Color cAcento = new Color(0.95f, 0.74f, 0.18f, 1f);    // Amarillo dorado
+    static readonly Color cTexto = new Color(0.98f, 0.96f, 0.92f, 1f);    // Blanco cálido (fondos oscuros)
+    static readonly Color cTextoOscuro = new Color(0.10f, 0.07f, 0.05f, 1f);    // Negro profundo (fondos claros)
     static readonly Color cTenue = new Color(0.84f, 0.77f, 0.66f, 1f);    // Crema suave (etiquetas)
-    static readonly Color cRojo = new Color(0.92f, 0.26f, 0.26f, 1f);
+    static readonly Color cRojo = new Color(0.94f, 0.28f, 0.28f, 1f);
     static readonly Color cAmbar = new Color(0.98f, 0.68f, 0.18f, 1f);
     static readonly Color cOro = new Color(1.00f, 0.82f, 0.20f, 1f);
-    static readonly Color cVacio = new Color(0.28f, 0.20f, 0.15f, 1f);
-    static readonly Color cBoton = new Color(0.32f, 0.22f, 0.16f, 1f);    // Botón marrón oscuro (texto blanco)
-    static readonly Color cFondo = new Color(0.11f, 0.08f, 0.06f, 1f);    // Fondo menú marrón profundo
+    static readonly Color cVacio = new Color(0.26f, 0.19f, 0.14f, 0.90f);
+    static readonly Color cBoton = new Color(0.32f, 0.22f, 0.16f, 1f);
+    static readonly Color cFondo = new Color(0.11f, 0.08f, 0.06f, 1f);
 
     // ---------- Anclas ----------
     static readonly Vector2 centro = new Vector2(.5f, .5f);
@@ -68,7 +68,7 @@ public class EcoBotUI : MonoBehaviour
     static void PrepararSprites()
     {
         if (spriteGrande != null) return;
-        spriteGrande = Redondeado(64, 16);
+        spriteGrande = Redondeado(64, 14);
         spritePildora = Redondeado(32, 14);
         spriteCorazon = Forma(64, EnCorazon);
         spriteEstrella = Forma(64, EnEstrella);
@@ -139,7 +139,7 @@ public class EcoBotUI : MonoBehaviour
     }
 
     // =====================================================================
-    //  Herramientas para construir la interfaz (con borde amarillo)
+    //  Herramientas para construir la interfaz (estilizada y con borde fino)
     // =====================================================================
     void PrepararCanvas()
     {
@@ -153,7 +153,7 @@ public class EcoBotUI : MonoBehaviour
         GameObject obj = new GameObject("EcoBot UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         var c = obj.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 100;
         var esc = obj.GetComponent<CanvasScaler>(); esc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        esc.referenceResolution = new Vector2(1280, 720); esc.matchWidthOrHeight = .5f;
+        esc.referenceResolution = new Vector2(1440, 810); esc.matchWidthOrHeight = .5f;
         raiz = obj.GetComponent<RectTransform>();
     }
     RectTransform Nodo(string nombre, Transform padre, Vector2 ancla, Vector2 pos, Vector2 tam)
@@ -163,7 +163,6 @@ public class EcoBotUI : MonoBehaviour
         r.anchorMin = r.anchorMax = ancla; r.pivot = ancla; r.anchoredPosition = pos; r.sizeDelta = tam;
         return r;
     }
-    // Agrega borde amarillo automático a los paneles principales
     RectTransform Caja(string nombre, Transform padre, Vector2 ancla, Vector2 pos, Vector2 tam, Color color, Sprite sprite = null, bool cortado = true, bool conBorde = false)
     {
         var r = Nodo(nombre, padre, ancla, pos, tam);
@@ -173,7 +172,7 @@ public class EcoBotUI : MonoBehaviour
         {
             var borde = r.gameObject.AddComponent<Outline>();
             borde.effectColor = cBorde;
-            borde.effectDistance = new Vector2(2.2f, -2.2f);
+            borde.effectDistance = new Vector2(1.5f, -1.5f);
         }
         return r;
     }
@@ -192,11 +191,10 @@ public class EcoBotUI : MonoBehaviour
         var t = r.gameObject.AddComponent<TextMeshProUGUI>();
         t.text = contenido; t.fontSize = tamLetra; t.color = color.HasValue ? color.Value : cTexto;
         t.alignment = alineacion; t.raycastTarget = false;
-        t.margin = new Vector4(4, 2, 4, 2); // Margen interno extra para que no toque bordes
+        t.margin = new Vector4(3, 1, 3, 1);
         if (negrita) t.fontStyle = FontStyles.Bold;
         return t;
     }
-    // Detecta automáticamente si el botón tiene fondo claro para poner texto negro, o fondo oscuro para texto blanco
     static Color TextoContrastado(Color fondo)
     {
         float luminancia = 0.299f * fondo.r + 0.587f * fondo.g + 0.114f * fondo.b;
@@ -229,13 +227,13 @@ public class EcoBotUI : MonoBehaviour
     }
 
     // =====================================================================
-    //  Menú principal (con márgenes amplios)
+    //  Menú principal
     // =====================================================================
     public void CrearMenu(MenuManager controlador)
     {
         menu = controlador; PrepararCanvas();
         Relleno("Fondo", raiz, cFondo, false);
-        var tarjeta = Caja("Menu", raiz, centro, new Vector2(-300, 0), new Vector2(540, 640), cPanel, spriteGrande, true, true);
+        var tarjeta = Caja("Menu", raiz, centro, new Vector2(-320, 0), new Vector2(540, 640), cPanel, spriteGrande, true, true);
         Texto("ECOBOT", tarjeta, arrCen, new Vector2(0, -28), new Vector2(490, 84), 70, cAcento, TextAlignmentOptions.Center, true);
         Texto("Un pequeño robot. Un parque por recuperar.", tarjeta, arrCen, new Vector2(0, -114), new Vector2(490, 32), 19, cTenue);
         Texto("DIFICULTAD", tarjeta, arrCen, new Vector2(0, -162), new Vector2(490, 24), 14, cTenue, TextAlignmentOptions.Center, true);
@@ -274,109 +272,108 @@ public class EcoBotUI : MonoBehaviour
         RenderTexture render = new RenderTexture(640, 640, 16); retratoRender = render; cam.targetTexture = render;
         var retrato = new GameObject("Retrato", typeof(RectTransform), typeof(RawImage));
         retrato.transform.SetParent(raiz, false); var panel = retrato.GetComponent<RectTransform>();
-        panel.anchorMin = panel.anchorMax = centro; panel.anchoredPosition = new Vector2(320, 30); panel.sizeDelta = new Vector2(500, 500);
+        panel.anchorMin = panel.anchorMax = centro; panel.anchoredPosition = new Vector2(340, 30); panel.sizeDelta = new Vector2(520, 520);
         var imagen = retrato.GetComponent<RawImage>(); imagen.texture = render; imagen.raycastTarget = false;
         var luz = new GameObject("Luz retrato"); var l = luz.AddComponent<Light>(); l.type = LightType.Directional;
         l.intensity = 1.4f; l.cullingMask = 1 << 30; luz.transform.rotation = Quaternion.Euler(35, -25, 0);
-        Texto("Tu misión: devolverle la vida al parque", raiz, centro, new Vector2(320, -250), new Vector2(520, 50), 23, cTexto, TextAlignmentOptions.Center, true);
+        Texto("Tu misión: devolverle la vida al parque", raiz, centro, new Vector2(340, -250), new Vector2(520, 50), 23, cTexto, TextAlignmentOptions.Center, true);
     }
 
     // =====================================================================
-    //  HUD de la partida (Cajas marrón oscuro, borde amarillo y márgenes holgados)
+    //  HUD de la partida (Compacto, limpio y estético)
     // =====================================================================
     public void CrearJuego(GameManager controlador)
     {
         gm = controlador; inventario = FindFirstObjectByType<EcoBotInventario>(); PrepararCanvas();
 
-        // --- Vidas (arriba a la izquierda) ---
-        var pv = Caja("Vidas", raiz, arrIzq, new Vector2(24, -24), new Vector2(316, 86), cPanel, spriteGrande, true, true);
-        Texto("VIDAS", pv, arrIzq, new Vector2(22, -12), new Vector2(140, 22), 14, cTenue, TextAlignmentOptions.Left, true);
+        // --- Vidas + Nivel (arriba a la izquierda, compacto) ---
+        var pv = Caja("Vidas", raiz, arrIzq, new Vector2(20, -18), new Vector2(215, 62), cPanel, spriteGrande, true, true);
+        Texto("VIDAS", pv, arrIzq, new Vector2(14, -7), new Vector2(100, 18), 11, cTenue, TextAlignmentOptions.Left, true);
         corazones = new Image[gm.vidasMaximas];
         for (int i = 0; i < corazones.Length; i++)
-            corazones[i] = Caja("Corazon", pv, arrIzq, new Vector2(22 + i * 44, -38), new Vector2(34, 34), cRojo, spriteCorazon, false).GetComponent<Image>();
+            corazones[i] = Caja("Corazon", pv, arrIzq, new Vector2(14 + i * 32, -26), new Vector2(26, 26), cRojo, spriteCorazon, false).GetComponent<Image>();
 
-        // Píldora de nivel (con texto contrastado blanco o negro según el color de dificultad)
         Color colNivel = Dificultad.ColorNivel;
-        var nivel = Caja("Nivel", raiz, arrIzq, new Vector2(24, -120), new Vector2(180, 34), colNivel, spritePildora, true, true);
-        Texto("NIVEL " + Dificultad.Nombre, nivel, centro, Vector2.zero, new Vector2(170, 32), 14, TextoContrastado(colNivel), TextAlignmentOptions.Center, true);
+        var nivel = Caja("Nivel", raiz, arrIzq, new Vector2(20, -86), new Vector2(142, 26), colNivel, spritePildora, true, true);
+        Texto("NIVEL " + Dificultad.Nombre, nivel, centro, Vector2.zero, new Vector2(134, 24), 11, TextoContrastado(colNivel), TextAlignmentOptions.Center, true);
 
-        // --- Puntos y tiempo (arriba a la derecha, alineado a 320px con las guías) ---
-        var pm = Caja("Marcadores", raiz, arrDer, new Vector2(-24, -24), new Vector2(320, 96), cPanel, spriteGrande, true, true);
-        Texto("PUNTOS", pm, arrIzq, new Vector2(20, -12), new Vector2(130, 22), 14, cTenue, TextAlignmentOptions.Left, true);
-        puntos = Texto("0", pm, arrIzq, new Vector2(20, -34), new Vector2(140, 38), 28, cTexto, TextAlignmentOptions.Left, true);
-        Texto("TIEMPO", pm, arrIzq, new Vector2(174, -12), new Vector2(126, 22), 14, cTenue, TextAlignmentOptions.Left, true);
-        tiempo = Texto("00:00", pm, arrIzq, new Vector2(174, -34), new Vector2(126, 38), 28, cTexto, TextAlignmentOptions.Left, true);
-        var fondoTiempo = Caja("BarraTiempo", pm, abaIzq, new Vector2(20, 14), new Vector2(280, 10), cVacio, spritePildora);
-        barraTiempo = CrearRelleno(fondoTiempo, cAcento); barraTiempoImg = barraTiempo.GetComponent<Image>();
-
-        // --- Progreso de limpieza (arriba al centro, ajustado para dejar aire a los lados) ---
-        var pp = Caja("Progreso", raiz, arrCen, new Vector2(0, -24), new Vector2(490, 80), cPanel, spriteGrande, true, true);
-        Texto("LIMPIEZA DEL PARQUE", pp, arrIzq, new Vector2(22, -12), new Vector2(290, 24), 14, cTenue, TextAlignmentOptions.Left, true);
-        progreso = Texto("0 / 0", pp, arrDer, new Vector2(-22, -10), new Vector2(150, 28), 21, cTexto, TextAlignmentOptions.Right, true);
-        var fondoProgreso = Caja("BarraProgreso", pp, abaIzq, new Vector2(22, 16), new Vector2(446, 14), cVacio, spritePildora);
+        // --- Progreso de limpieza (arriba al centro, barra delgada) ---
+        var pp = Caja("Progreso", raiz, arrCen, new Vector2(0, -18), new Vector2(400, 54), cPanel, spriteGrande, true, true);
+        Texto("LIMPIEZA DEL PARQUE", pp, arrIzq, new Vector2(16, -8), new Vector2(240, 20), 12, cTenue, TextAlignmentOptions.Left, true);
+        progreso = Texto("0 / 0", pp, arrDer, new Vector2(-16, -7), new Vector2(120, 22), 16, cTexto, TextAlignmentOptions.Right, true);
+        var fondoProgreso = Caja("BarraProgreso", pp, abaIzq, new Vector2(16, 11), new Vector2(368, 9), cVacio, spritePildora);
         barraProgreso = CrearRelleno(fondoProgreso, cAcento);
 
-        // --- Avisos (debajo del progreso) ---
-        avisoPanel = Caja("Aviso", raiz, arrCen, new Vector2(0, -116), new Vector2(490, 58), cPanel, spriteGrande, true, true);
-        aviso = Texto("", avisoPanel, centro, Vector2.zero, new Vector2(454, 48), 18, cTexto, TextAlignmentOptions.Center, true);
+        // --- Puntos y tiempo (arriba a la derecha, alineado con las guías a 256px) ---
+        var pm = Caja("Marcadores", raiz, arrDer, new Vector2(-20, -18), new Vector2(256, 68), cPanel, spriteGrande, true, true);
+        Texto("PUNTOS", pm, arrIzq, new Vector2(14, -7), new Vector2(100, 18), 11, cTenue, TextAlignmentOptions.Left, true);
+        puntos = Texto("0", pm, arrIzq, new Vector2(14, -23), new Vector2(110, 28), 21, cTexto, TextAlignmentOptions.Left, true);
+        Texto("TIEMPO", pm, arrIzq, new Vector2(142, -7), new Vector2(100, 18), 11, cTenue, TextAlignmentOptions.Left, true);
+        tiempo = Texto("00:00", pm, arrIzq, new Vector2(142, -23), new Vector2(100, 28), 21, cTexto, TextAlignmentOptions.Left, true);
+        var fondoTiempo = Caja("BarraTiempo", pm, abaIzq, new Vector2(14, 10), new Vector2(228, 7), cVacio, spritePildora);
+        barraTiempo = CrearRelleno(fondoTiempo, cAcento); barraTiempoImg = barraTiempo.GetComponent<Image>();
+
+        // --- Avisos (debajo del progreso, mismo ancho de 400px) ---
+        avisoPanel = Caja("Aviso", raiz, arrCen, new Vector2(0, -80), new Vector2(400, 44), cPanel, spriteGrande, true, true);
+        aviso = Texto("", avisoPanel, centro, Vector2.zero, new Vector2(376, 38), 14, cTexto, TextAlignmentOptions.Center, true);
         avisoPanel.gameObject.SetActive(false);
 
-        // --- Indicación de la tecla E (fondo claro con letra negra) ---
-        panelInteraccion = Caja("Interaccion", raiz, abaCen, new Vector2(0, 168), new Vector2(430, 58), cPanel, spriteGrande, true, true);
-        var tecla = Caja("Tecla", panelInteraccion, cenIzq, new Vector2(14, 0), new Vector2(38, 38), cTexto, spriteGrande);
-        Texto("E", tecla, centro, Vector2.zero, new Vector2(38, 38), 22, cTextoOscuro, TextAlignmentOptions.Center, true);
-        txtInteraccion = Texto("", panelInteraccion, cenIzq, new Vector2(64, 0), new Vector2(350, 42), 19, cTexto, TextAlignmentOptions.Left, true);
+        // --- Indicación de la tecla E ---
+        panelInteraccion = Caja("Interaccion", raiz, abaCen, new Vector2(0, 118), new Vector2(340, 42), cPanel, spriteGrande, true, true);
+        var tecla = Caja("Tecla", panelInteraccion, cenIzq, new Vector2(10, 0), new Vector2(28, 28), cTexto, spriteGrande);
+        Texto("E", tecla, centro, Vector2.zero, new Vector2(28, 28), 17, cTextoOscuro, TextAlignmentOptions.Center, true);
+        txtInteraccion = Texto("", panelInteraccion, cenIzq, new Vector2(46, 0), new Vector2(282, 32), 15, cTexto, TextAlignmentOptions.Left, true);
         panelInteraccion.gameObject.SetActive(false);
 
-        // --- Mochila (abajo al centro con más aire entre bordes y slots) ---
+        // --- Mochila (abajo al centro, estilizada) ---
         int n = inventario != null ? inventario.limiteInventario : 3;
-        float ancho = n * 212 + 28;
-        var pmoch = Caja("Mochila", raiz, abaCen, new Vector2(0, 32), new Vector2(ancho, 118), cPanel, spriteGrande, true, true);
-        Texto("MOCHILA", pmoch, arrIzq, new Vector2(22, -10), new Vector2(160, 22), 14, cTenue, TextAlignmentOptions.Left, true);
-        mochilaConteo = Texto("", pmoch, arrDer, new Vector2(-22, -10), new Vector2(110, 22), 14, cTenue, TextAlignmentOptions.Right, true);
+        float ancho = n * 164 + 22;
+        var pmoch = Caja("Mochila", raiz, abaCen, new Vector2(0, 28), new Vector2(ancho, 82), cPanel, spriteGrande, true, true);
+        Texto("MOCHILA", pmoch, arrIzq, new Vector2(16, -6), new Vector2(120, 18), 11, cTenue, TextAlignmentOptions.Left, true);
+        mochilaConteo = Texto("", pmoch, arrDer, new Vector2(-16, -6), new Vector2(90, 18), 11, cTenue, TextAlignmentOptions.Right, true);
         slots = new SlotUI[n];
         for (int i = 0; i < n; i++)
         {
             var s = new SlotUI();
-            var fondo = Caja("Slot", pmoch, arrIzq, new Vector2(20 + i * 212, -38), new Vector2(200, 68), cVacio, spriteGrande, true, true);
+            var fondo = Caja("Slot", pmoch, arrIzq, new Vector2(14 + i * 164, -26), new Vector2(156, 46), cVacio, spriteGrande, true, true);
             s.fondo = fondo.GetComponent<Image>();
-            s.chip = Caja("Color", fondo, cenIzq, new Vector2(12, 0), new Vector2(8, 42), cVacio, spritePildora).GetComponent<Image>();
-            s.nombre = Texto("", fondo, arrIzq, new Vector2(30, -11), new Vector2(160, 24), 15, cTexto, TextAlignmentOptions.Left, true);
+            s.chip = Caja("Color", fondo, cenIzq, new Vector2(9, 0), new Vector2(6, 28), cVacio, spritePildora).GetComponent<Image>();
+            s.nombre = Texto("", fondo, arrIzq, new Vector2(22, -6), new Vector2(126, 20), 13, cTexto, TextAlignmentOptions.Left, true);
             s.nombre.overflowMode = TextOverflowModes.Ellipsis;
-            s.categoria = Texto("", fondo, arrIzq, new Vector2(30, -37), new Vector2(160, 20), 13, cTenue, TextAlignmentOptions.Left, true);
+            s.categoria = Texto("", fondo, arrIzq, new Vector2(22, -24), new Vector2(126, 16), 10, cTenue, TextAlignmentOptions.Left, true);
             slots[i] = s;
         }
-        var barraControles = Caja("Controles", raiz, abaCen, new Vector2(0, 4), new Vector2(820, 24), new Color(0.10f, 0.07f, 0.05f, 0.78f), spritePildora);
-        Texto("WASD mover   ·   Shift correr   ·   Espacio saltar   ·   E interactuar   ·   G guía   ·   Esc pausa", barraControles, centro, Vector2.zero, new Vector2(800, 22), 13, cTenue);
+        var barraControles = Caja("Controles", raiz, abaCen, new Vector2(0, 4), new Vector2(720, 20), new Color(0.10f, 0.07f, 0.05f, 0.75f), spritePildora);
+        Texto("WASD mover   ·   Shift correr   ·   Espacio saltar   ·   E interactuar   ·   G guía   ·   Esc pausa", barraControles, centro, Vector2.zero, new Vector2(700, 18), 11, cTenue);
 
         // --- Guía: flechas hacia la basura y los tachos ---
         basuras = FindObjectsByType<BasuraItem>(FindObjectsSortMode.None);
         tachos = FindObjectsByType<CanecaReciclaje>(FindObjectsSortMode.None);
         marcadores = new GameObject("Guia marcadores").transform;
         foreach (BasuraItem b in basuras) MarcadorBasura.Crear(b, ColorResiduo(b.tipoResiduo), marcadores);
-        guiaBasura = CrearGuia(new Vector2(-24, -134));
-        guiaTacho = CrearGuia(new Vector2(-24, -224));
+        guiaBasura = CrearGuia(new Vector2(-20, -94));
+        guiaTacho = CrearGuia(new Vector2(-20, -158));
 
         // --- Pausa ---
         pausa = Relleno("Pausa", raiz, new Color(0, 0, 0, .65f), true);
-        var pp2 = Caja("Panel", pausa, centro, Vector2.zero, new Vector2(450, 460), cPanel, spriteGrande, true, true);
-        Texto("PAUSA", pp2, arrCen, new Vector2(0, -26), new Vector2(400, 60), 42, cAcento, TextAlignmentOptions.Center, true);
-        Boton("CONTINUAR", pp2, arrCen, new Vector2(0, -108), new Vector2(360, 50), cAcento, gm.CambiarPausa);
-        Boton("REINICIAR", pp2, arrCen, new Vector2(0, -168), new Vector2(360, 50), cBoton, gm.Reintentar);
-        Boton("AUDIO", pp2, arrCen, new Vector2(0, -228), new Vector2(360, 50), cBoton, MostrarOpciones);
-        Boton("INSTRUCCIONES", pp2, arrCen, new Vector2(0, -288), new Vector2(360, 50), cBoton, MostrarInstrucciones);
-        Boton("MENÚ PRINCIPAL", pp2, arrCen, new Vector2(0, -348), new Vector2(360, 50), cBoton, gm.IrAlMenuPrincipal);
+        var pp2 = Caja("Panel", pausa, centro, Vector2.zero, new Vector2(420, 440), cPanel, spriteGrande, true, true);
+        Texto("PAUSA", pp2, arrCen, new Vector2(0, -24), new Vector2(380, 56), 38, cAcento, TextAlignmentOptions.Center, true);
+        Boton("CONTINUAR", pp2, arrCen, new Vector2(0, -100), new Vector2(340, 48), cAcento, gm.CambiarPausa);
+        Boton("REINICIAR", pp2, arrCen, new Vector2(0, -158), new Vector2(340, 48), cBoton, gm.Reintentar);
+        Boton("AUDIO", pp2, arrCen, new Vector2(0, -216), new Vector2(340, 48), cBoton, MostrarOpciones);
+        Boton("INSTRUCCIONES", pp2, arrCen, new Vector2(0, -274), new Vector2(340, 48), cBoton, MostrarInstrucciones);
+        Boton("MENÚ PRINCIPAL", pp2, arrCen, new Vector2(0, -332), new Vector2(340, 48), cBoton, gm.IrAlMenuPrincipal);
         pausa.gameObject.SetActive(false);
     }
     GuiaUI CrearGuia(Vector2 pos)
     {
         var g = new GuiaUI();
-        g.panel = Caja("Guia", raiz, arrDer, pos, new Vector2(320, 80), cPanel, spriteGrande, true, true);
-        g.flecha = Caja("Flecha", g.panel, cenIzq, new Vector2(42, 0), new Vector2(44, 44), cAmbar, spriteFlecha, false);
+        g.panel = Caja("Guia", raiz, arrDer, pos, new Vector2(256, 56), cPanel, spriteGrande, true, true);
+        g.flecha = Caja("Flecha", g.panel, cenIzq, new Vector2(30, 0), new Vector2(30, 30), cAmbar, spriteFlecha, false);
         g.flecha.pivot = new Vector2(.5f, .5f);
         g.flechaImg = g.flecha.GetComponent<Image>();
-        g.titulo = Texto("", g.panel, arrIzq, new Vector2(76, -12), new Vector2(232, 22), 13, cTenue, TextAlignmentOptions.Left, true);
-        g.detalle = Texto("", g.panel, arrIzq, new Vector2(76, -37), new Vector2(232, 30), 17, cTexto, TextAlignmentOptions.Left, true);
+        g.titulo = Texto("", g.panel, arrIzq, new Vector2(54, -7), new Vector2(192, 18), 10, cTenue, TextAlignmentOptions.Left, true);
+        g.detalle = Texto("", g.panel, arrIzq, new Vector2(54, -24), new Vector2(192, 24), 13, cTexto, TextAlignmentOptions.Left, true);
         g.detalle.overflowMode = TextOverflowModes.Ellipsis;
         g.panel.gameObject.SetActive(false);
         return g;
@@ -488,19 +485,18 @@ public class EcoBotUI : MonoBehaviour
         aviso.text = mensaje;
         ocultarAviso = Time.unscaledTime + 3.5f;
 
-        // Detecta si el aviso es de peligro/error (tono rojizo) para pintar la caja roja con texto blanco
         bool esAdvertencia = color.r > 0.7f && color.g < 0.45f;
         var fondoImg = avisoPanel.GetComponent<Image>();
 
         if (esAdvertencia)
         {
-            fondoImg.color = new Color(0.82f, 0.16f, 0.18f, 0.96f); // Fondo rojo intenso
-            aviso.color = Color.white;                              // Letras blancas nítidas
+            fondoImg.color = new Color(0.82f, 0.16f, 0.18f, 0.96f);
+            aviso.color = Color.white;
         }
         else
         {
-            fondoImg.color = cPanel;                                // Fondo marrón habitual
-            aviso.color = color;                                    // Color del mensaje normal
+            fondoImg.color = cPanel;
+            aviso.color = color;
         }
     }
     public void IndicarInteraccion(string mensaje)
@@ -569,7 +565,7 @@ public class EcoBotUI : MonoBehaviour
     public void MostrarCreditos()
     {
         var v = AbrirVentana("CRÉDITOS");
-        Texto("Proyecto grupal · Desarrollo de Videojuegos\nUniversidad Continental\n\nAlexandra Antezana · Jade Yantas\nLuisana Napan · Denis Prudencio · Rosa Yauri\n\nEcoBot: reciclaje y consumo responsable\nEscenario: recursos incluidos en el proyecto original\nRobot rojo: modelo geométrico original de esta versión",
+        Texto("Proyecto grupal · Desarrollo de Videojuegos\nUniversidad Continental\n\nAlexandra Antezana · Luisana Napan\n · Denis Prudencio · Rosa Yauri\n\nEcoBot: reciclaje y consumo responsable\nEscenario: recursos incluidos en el proyecto original\nRobot rojo: modelo geométrico original de esta versión",
               v, centro, new Vector2(0, 5), new Vector2(660, 330), 22);
     }
     public void MostrarOpciones()
